@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="bieutuong.png">
+    <title>BigBite - Đặt hàng</title>
+    <link rel="stylesheet" type="text/css" href="tong.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="logo.png" alt="BigBite Logo">
+        </div>
+        <nav>
+            <a href="trangchu.html">Trang chủ</a>
+            <a href="sanpham.html">Sản phẩm</a>
+            <a href="donggop.html">Đóng góp</a>
+            <a href="hotro.html">Hỗ trợ</a>
+        </nav>
+    </header>
+
+    <div class="center-box">
+        <h1>Thông Tin Mua Hàng</h1>
+        <form id="order-form">
+            <div class="form-group">
+                <label>Món đã chọn:</label>
+                <input type="text" id="item-name" readonly style="background: #f3f4f6; font-weight: bold;">
+            </div>
+            <div class="form-group">
+                <label>Đơn giá (VNĐ):</label>
+                <input type="number" id="item-price" readonly style="background: #f3f4f6;">
+            </div>
+            <div class="form-group">
+                <label>Họ và tên người nhận (*):</label>
+                <input type="text" id="customer-name" placeholder="Nhập họ và tên..." required>
+            </div>
+            <div class="form-group">
+                <label>Địa chỉ giao hàng (*):</label>
+                <input type="text" id="customer-address" placeholder="Nhập địa chỉ..." required>
+            </div>
+            <div class="form-group">
+                <label>Số điện thoại (*):</label>
+                <input type="tel" id="customer-phone" pattern="[0-9]{9,11}" placeholder="Nhập SĐT (9-11 chữ số)..." required>
+            </div>
+            <div class="form-group">
+                <label>Số lượng (*):</label>
+                <input type="number" id="order-qty" value="1" min="1" max="100" required>
+            </div>
+
+            <h3 style="color: #996633;">Tổng thanh toán: <span id="total-price">0</span> VNĐ</h3>
+
+            <button type="submit" class="order-button1">Xác nhận đặt</button>
+            <button type="button" class="order-button1" style="background: #666;" onclick="window.location.href='sanpham.html'">Huỷ bỏ</button>
+        </form>
+    </div>
+
+    <footer>
+        <p>Liên Hệ: 0968035838 | Email: tranminhthaitt29072007@gmail.com</p>
+        <p>Địa chỉ: Thái Thuỵ, Thái Bình</p>
+    </footer>
+
+    <script>
+        const saved = JSON.parse(localStorage.getItem("selectedProduct")) || { name: "Bánh Mì Chả Cá", price: 20000 };
+        const nameInput = document.getElementById("item-name");
+        const priceInput = document.getElementById("item-price");
+        const qtyInput = document.getElementById("order-qty");
+        const totalSpan = document.getElementById("total-price");
+
+        nameInput.value = saved.name;
+        priceInput.value = saved.price;
+
+        function updateTotal() {
+            const qty = Math.max(1, parseInt(qtyInput.value) || 1);
+            const total = saved.price * qty;
+            totalSpan.textContent = total.toLocaleString("vi-VN");
+        }
+
+        qtyInput.addEventListener("input", updateTotal);
+        updateTotal();
+
+        document.getElementById("order-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            window.location.href = "camonmuahang.html";
+        });
+    </script>
+</body>
+</html>

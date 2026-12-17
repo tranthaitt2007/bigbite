@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="bieutuong.png">
+    <title>BigBite - Sản phẩm</title>
+    <link rel="stylesheet" type="text/css" href="tong.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="logo.png" alt="BigBite Logo">
+        </div>
+        <nav>
+            <a href="trangchu.html">Trang chủ</a>
+            <a href="sanpham.html">Sản phẩm</a>
+            <a href="donggop.html">Đóng góp</a>
+            <a href="hotro.html">Hỗ trợ</a>
+        </nav>
+    </header>
+
+    <div class="banner">
+        <img src="banner.png" alt="Banner BigBite">
+    </div>
+
+    <div class="logo_gioithieu">
+        <h2>Thực Đơn Bánh Mì</h2>
+    </div>
+    <div class="main-container" id="food-list"></div>
+
+    <div class="logo_gioithieu">
+        <h2>Đồ Uống BigCup</h2>
+    </div>
+    <div class="main-container" id="drink-list"></div>
+
+    <footer>
+        <p>Liên Hệ: 0968035838 | Email: tranminhthaitt29072007@gmail.com</p>
+        <p>Địa chỉ: Thái Thuỵ, Thái Bình</p>
+        <div class="social-links">
+            <a href="https://www.facebook.com/profile.php?id=100055714364197&rdid=S5dDckWpP8SkHTmW&share_url=https%3A%2F%2Fweb.facebook.com%2Fshare%2F1KLpPaK5c7%2F%3F_rdc%3D1%26_rdr&_rdc=1&_rdr#" ><img src="14.jpg" alt="Facebook"></a>
+            <a href="https://zalo.me/0993171263" target="_blank"><img src="15.png" alt="Zalo"></a>
+        </div>
+    </footer>
+
+    <script>
+        // Mảng dữ liệu sản phẩm giúp quản lý gọn và dễ mở rộng
+        const products = [
+            { id: 1, category: "food", name: "Bánh Mì Chả Cá", desc: "Chả cá dai ngon, rau thơm tươi mát", price: 20000, img: "1.jpg" },
+            { id: 2, category: "food", name: "Bánh Mì Bò Nướng Phô Mai Cay", desc: "Bò nướng đậm vị hòa quyện phô mai béo ngậy", price: 30000, img: "2.jpg" },
+            { id: 3, category: "food", name: "Bánh Mì Xá Xíu 1", desc: "Thịt xá xíu mềm thơm, nước sốt gia truyền", price: 25000, img: "3.jpg" },
+            { id: 4, category: "food", name: "Bánh Mì Gà Quay 1", desc: "Gà quay da giòn, thịt mềm ngọt tự nhiên", price: 25000, img: "4.jpg" },
+            { id: 5, category: "food", name: "Bánh Mì Gà Quay 2", desc: "Gà quay sốt tiêu đen đậm đà hương vị", price: 25000, img: "5.jpg" },
+            { id: 6, category: "food", name: "Bánh Mì Xá Xíu 2", desc: "Xá xíu đặc biệt kèm trứng ốp la và pa tê", price: 25000, img: "6.jpg" },
+            { id: 7, category: "drink", name: "Trà Chanh BigCup", desc: "Trà xanh thanh mát kết hợp chanh tươi", price: 15000, img: "7.jpg" },
+            { id: 8, category: "drink", name: "Trà Đào BigCup", desc: "Trà đào cam sả thơm lừng, miếng đào giòn", price: 15000, img: "8.jpg" },
+            { id: 9, category: "drink", name: "Trà Sữa Trân Châu BigCup", desc: "Trà sữa béo ngậy cùng trân châu đường đen", price: 25000, img: "9.jpg" },
+            { id: 10, category: "drink", name: "Cacao Đá", desc: "Cacao nguyên chất đậm vị, mát lạnh sảng khoái", price: 20000, img: "10.jpg" },
+            { id: 11, category: "drink", name: "Trà Xoài Lìa", desc: "Vị xoài chín ngọt dịu hòa quyện trà ô long", price: 25000, img: "11.jpg" },
+            { id: 12, category: "drink", name: "Trà Chanh Dây", desc: "Chanh dây chua ngọt tự nhiên giải nhiệt", price: 20000, img: "12.jpg" }
+        ];
+
+        function orderProduct(name, price) {
+            // Lưu món vừa chọn vào localStorage để trang muahang.html đọc được
+            localStorage.setItem("selectedProduct", JSON.stringify({ name, price }));
+            window.location.href = "muahang.html";
+        }
+
+        const foodContainer = document.getElementById("food-list");
+        const drinkContainer = document.getElementById("drink-list");
+
+        products.forEach(item => {
+            const card = `
+                <div class="product">
+                    <img src="${item.img}" alt="${item.name}">
+                    <h3>${item.name}</h3>
+                    <p>${item.desc}</p>
+                    <p class="price">${item.price.toLocaleString("vi-VN")} VNĐ</p>
+                    <button class="order-button" onclick="orderProduct('${item.name}', ${item.price})">Đặt Mua</button>
+                </div>
+            `;
+            if (item.category === "food") foodContainer.innerHTML += card;
+            else drinkContainer.innerHTML += card;
+        });
+    </script>
+</body>
+</html>
