@@ -19,70 +19,473 @@
             <a href="hotro.html">Hỗ trợ</a>
         </nav>
     </header>
+    <div id="global-auth-bar"></div>
 
-    <div class="center-box">
+    <!-- Chỉ hiện khi khách chưa đăng nhập -->
+    <div id="login-required" class="center-box" hidden>
+        <h2>Bạn cần đăng nhập để đặt hàng</h2>
+        <p>Giỏ hàng của bạn vẫn được giữ nguyên. Đăng nhập xong, bạn sẽ quay lại trang này.</p>
+        <button type="button" class="order-button1" onclick="window.location.href='trangchu.html?redirect=muahang.html#auth-section'">Đăng nhập / Đăng ký</button>
+    </div>
+
+    <!-- Chỉ hiện khi khách đã đăng nhập -->
+    <div id="order-box" class="center-box" hidden>
         <h1>Thông Tin Mua Hàng</h1>
         <form id="order-form">
             <div class="form-group">
-                <label>Món đã chọn:</label>
-                <input type="text" id="item-name" readonly style="background: #f3f4f6; font-weight: bold;">
-            </div>
-            <div class="form-group">
-                <label>Đơn giá (VNĐ):</label>
-                <input type="number" id="item-price" readonly style="background: #f3f4f6;">
-            </div>
-            <div class="form-group">
-                <label>Họ và tên người nhận (*):</label>
+                <label for="customer-name">Họ và tên người nhận (*):</label>
                 <input type="text" id="customer-name" placeholder="Nhập họ và tên..." required>
             </div>
             <div class="form-group">
-                <label>Địa chỉ giao hàng (*):</label>
+                <label for="customer-address">Địa chỉ giao hàng (*):</label>
                 <input type="text" id="customer-address" placeholder="Nhập địa chỉ..." required>
             </div>
             <div class="form-group">
-                <label>Số điện thoại (*):</label>
-                <input type="tel" id="customer-phone" pattern="[0-9]{9,11}" placeholder="Nhập SĐT (9-11 chữ số)..." required>
+                <label for="customer-phone">Số điện thoại (*):</label>
+                <input type="tel" id="customer-phone" pattern="[0-9]{9,11}" title="Số điện thoại gồm 9-11 chữ số" placeholder="Nhập SĐT (9-11 chữ số)..." required>
             </div>
-            <div class="form-group">
-                <label>Số lượng (*):</label>
-                <input type="number" id="order-qty" value="1" min="1" max="100" required>
-            </div>
-
             <h3 style="color: #996633;">Tổng thanh toán: <span id="total-price">0</span> VNĐ</h3>
+            <div class="form-group">
+                <strong>Phương thức thanh toán:</strong>
+                <label class="choice"><input type="radio" name="pttt" value="cod" checked onchange="doiPhuongThuc()"> Thanh toán khi nhận hàng (COD)</label>
+                <label class="choice"><input type="radio" name="pttt" value="bank" onchange="doiPhuongThuc()"> Chuyển khoản ngân hàng (Quét mã QR)</label>
+            </div>
 
-            <button type="submit" class="order-button1">Xác nhận đặt</button>
+            <!-- Khi có máy chủ xác nhận: đặt đơn trước, mã QR hiện ở mục Theo dõi đơn hàng -->
+            <div id="bank-auto-box" class="bank-box">
+                <p><strong>Chuyển khoản tự động xác nhận</strong></p>
+                <p>Bấm <strong>Xác nhận đặt</strong>, mã QR sẽ hiện ra. Chuyển khoản xong, trang tự báo đã thanh toán.</p>
+            </div>
+
+            <div id="bank-transfer-box" class="bank-box">
+                <p><strong>Quét mã QR để chuyển khoản</strong></p>
+                <p>Ngân hàng: <strong id="bank-name"></strong> | STK: <strong id="bank-account"></strong></p>
+                <p>Chủ TK: <strong id="bank-owner"></strong></p>
+                <img id="qr-img" alt="Mã QR chuyển khoản">
+                <p>Nội dung CK: <strong id="ck-noidung"></strong></p>
+                <label class="choice choice-center"><input type="checkbox" id="da-chuyen-khoan"> Tôi đã chuyển khoản xong</label>
+                <p style="font-size: 14px; color: #666;">Chưa chuyển cũng đặt được, bạn quét lại mã này ở mục Theo dõi đơn hàng.</p>
+            </div>
+
+            <button type="submit" class="order-button1" id="btn-submit">Xác nhận đặt</button>
             <button type="button" class="order-button1" style="background: #666;" onclick="window.location.href='sanpham.html'">Huỷ bỏ</button>
         </form>
     </div>
+
+    <div class="cart-container">
+        <h2>🛒 Giỏ Hàng Nhiều Món</h2>
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Món ăn</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                    <th>Xóa</th>
+                </tr>
+            </thead>
+            <tbody id="cart-body"></tbody>
+        </table>
+        <h3 style="text-align: right;">Tổng giỏ hàng: <span id="cart-total">0</span> VNĐ</h3>
+    </div>
+
+    <section id="order-tracking-section" class="center-box" hidden>
+        <h2>Theo Dõi &amp; Xác Nhận Đơn Hàng</h2>
+        <div id="order-list"></div>
+    </section>
 
     <footer>
         <p>Liên Hệ: 0968035838 | Email: tranminhthaitt29072007@gmail.com</p>
         <p>Địa chỉ: Thái Thuỵ, Thái Bình</p>
     </footer>
 
-    <script>
-        const saved = JSON.parse(localStorage.getItem("selectedProduct")) || { name: "Bánh Mì Chả Cá", price: 20000 };
-        const nameInput = document.getElementById("item-name");
-        const priceInput = document.getElementById("item-price");
-        const qtyInput = document.getElementById("order-qty");
-        const totalSpan = document.getElementById("total-price");
+<script src="./auth.js"></script>
+<script src="./giohang.js"></script>
+<script>
+/* ---------- Tự động xác nhận chuyển khoản ----------
+   MAY_CHU: địa chỉ Worker trên Cloudflare. Để trống "" thì khách tự bấm xác nhận như cũ.
+   CHE_DO_THU: true = đang dùng Test mode của SePay, false = nhận tiền thật. */
+const MAY_CHU = "https://tiny-band-8b82.tmt29072007.workers.dev";
+const CHE_DO_THU = true;
 
-        nameInput.value = saved.name;
-        priceInput.value = saved.price;
+/* ---------- Tài khoản nhận tiền: muốn đổi thì chỉ sửa 4 dòng này ---------- */
+const BANK_ID = "MSB";              // mã ngân hàng dùng để tạo QR
+const BANK_NAME = "MSB";            // tên hiển thị cho khách
+const ACCOUNT_NO = "96886693127940";   // số tài khoản ảo (VA), tiền về tài khoản MSB chính
+const ACCOUNT_NAME = "TRAN MINH THAI";
 
-        function updateTotal() {
-            const qty = Math.max(1, parseInt(qtyInput.value) || 1);
-            const total = saved.price * qty;
-            totalSpan.textContent = total.toLocaleString("vi-VN");
+const TEN_PTTT = { cod: "Tiền mặt khi nhận hàng (COD)", bank: `Chuyển khoản ${BANK_NAME}` };
+
+function dinhDangTien(so) {
+    return Number(so || 0).toLocaleString("vi-VN");
+}
+
+/* ---------- Mã đơn và mã QR ---------- */
+
+// Mã đơn được tạo trước khi đặt, để nội dung chuyển khoản luôn trùng với mã đơn.
+// Mã này giữ nguyên khi tải lại trang, đặt hàng xong mới đổi mã khác.
+function keyMaDonCho() {
+    return `bigbite_ma_don_cho_${layUserHienTai().username}`;
+}
+
+function layMaDonCho() {
+    let ma = localStorage.getItem(keyMaDonCho());
+    if (/^BB\d{12}$/.test(ma || "")) return ma;
+    const daDung = layDonHangCuaUser().map(o => o.id);
+    const d = new Date();
+    const ngay = [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, "0")).join("");
+    do {
+        ma = "BB" + ngay + Math.floor(100000 + Math.random() * 900000);
+    } while (daDung.includes(ma));
+    localStorage.setItem(keyMaDonCho(), ma);
+    return ma;
+}
+
+function noiDungChuyenKhoan(maDon) {
+    return `BIGBITE ${maDon}`;
+}
+
+function taoLinkQR(soTien, maDon) {
+    return `https://img.vietqr.io/image/${BANK_ID}-${ACCOUNT_NO}-compact2.png?amount=${Math.round(soTien)}`
+        + `&addInfo=${encodeURIComponent(noiDungChuyenKhoan(maDon))}&accountName=${encodeURIComponent(ACCOUNT_NAME)}`;
+}
+
+/* ---------- Giỏ hàng ---------- */
+
+function renderGioHang() {
+    const cart = layGioHang();
+    const tbody = document.getElementById("cart-body");
+
+    if (!cart.length) {
+        tbody.innerHTML = '<tr><td colspan="5">Giỏ hàng trống. <a href="sanpham.html">Xem thực đơn</a> để chọn món nhé!</td></tr>';
+    } else {
+        tbody.innerHTML = cart.map((sp, i) => `
+            <tr>
+                <td>${escapeHtml(sp.name)}</td>
+                <td>${dinhDangTien(sp.price)} đ</td>
+                <td>
+                    <button type="button" class="qty-btn" onclick="doiSoLuong(${i}, -1)">-</button>
+                    <span style="margin:0 8px;">${sp.soluong}</span>
+                    <button type="button" class="qty-btn" onclick="doiSoLuong(${i}, 1)">+</button>
+                </td>
+                <td>${dinhDangTien(sp.price * sp.soluong)} đ</td>
+                <td><button type="button" class="qty-btn" onclick="xoaMon(${i})">X</button></td>
+            </tr>
+        `).join("");
+    }
+
+    const tong = tinhTongTien(cart);
+    document.getElementById("cart-total").textContent = dinhDangTien(tong);
+    document.getElementById("total-price").textContent = dinhDangTien(tong);
+    document.getElementById("btn-submit").disabled = cart.length === 0;
+    capNhatKhungChuyenKhoan(tong);
+}
+
+function doiSoLuong(index, delta) {
+    const cart = layGioHang();
+    if (!cart[index]) return;
+    cart[index].soluong += delta;
+    if (cart[index].soluong <= 0) cart.splice(index, 1);
+    capNhatGio(cart);
+}
+
+function xoaMon(index) {
+    const cart = layGioHang();
+    cart.splice(index, 1);
+    capNhatGio(cart);
+}
+
+function capNhatGio(cart) {
+    luuGioHang(cart);
+    // Tổng tiền đã đổi nên khách cần xác nhận lại việc chuyển khoản
+    document.getElementById("da-chuyen-khoan").checked = false;
+    renderGioHang();
+}
+
+/* ---------- Phương thức thanh toán ---------- */
+
+function layPhuongThuc() {
+    return document.querySelector('input[name="pttt"]:checked').value;
+}
+
+function doiPhuongThuc() {
+    capNhatKhungChuyenKhoan(tinhTongTien(layGioHang()));
+}
+
+function capNhatKhungChuyenKhoan(tong) {
+    const hien = daDangNhap() && layPhuongThuc() === "bank" && tong > 0;
+    document.getElementById("bank-auto-box").style.display = hien && MAY_CHU ? "block" : "none";
+    document.getElementById("bank-transfer-box").style.display = hien && !MAY_CHU ? "block" : "none";
+    if (!hien || MAY_CHU) return;
+    const maDon = layMaDonCho();
+    document.getElementById("bank-name").textContent = BANK_NAME;
+    document.getElementById("bank-account").textContent = ACCOUNT_NO;
+    document.getElementById("bank-owner").textContent = ACCOUNT_NAME;
+    document.getElementById("ck-noidung").textContent = noiDungChuyenKhoan(maDon);
+    document.getElementById("qr-img").src = taoLinkQR(tong, maDon);
+}
+
+/* ---------- Đặt hàng ---------- */
+
+document.getElementById("order-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!yeuCauDangNhap("muahang.html")) return;
+
+    const cart = layGioHang();
+    if (!cart.length) {
+        alert("Giỏ hàng đang trống, bạn hãy chọn món trước khi đặt.");
+        return;
+    }
+
+    const name = document.getElementById("customer-name").value.trim();
+    const address = document.getElementById("customer-address").value.trim();
+    const phone = document.getElementById("customer-phone").value.trim();
+    if (!name || !address) {
+        alert("Vui lòng nhập đầy đủ họ tên và địa chỉ giao hàng.");
+        return;
+    }
+
+    const pttt = layPhuongThuc();
+    const orders = docDonHang();
+    orders.unshift({
+        id: layMaDonCho(),
+        createdAt: new Date().toLocaleString("vi-VN"),
+        customer: { name, phone, address },
+        items: cart,
+        total: tinhTongTien(cart),
+        pttt,                                   // "cod" hoặc "bank"
+        paid: !MAY_CHU && pttt === "bank" && document.getElementById("da-chuyen-khoan").checked,
+        received: false,
+        suCo: "",                               // "", "chua_nhan" hoặc "da_hoan_tien"
+        note: ""
+    });
+    luuDonHangCuaUser(orders);
+    localStorage.removeItem(keyMaDonCho());
+    xoaGioHang();
+
+    if (MAY_CHU && pttt === "bank") {
+        // Ở lại trang này để khách quét mã QR và chờ xác nhận
+        khoiDong();
+        document.getElementById("order-tracking-section").scrollIntoView({ behavior: "smooth" });
+        return;
+    }
+    window.location.href = "camonmuahang.html";
+});
+
+/* ---------- Theo dõi đơn hàng ---------- */
+
+// Đọc đơn hàng, đơn lưu từ bản cũ được đổi sang dạng mới
+function docDonHang() {
+    return layDonHangCuaUser().map(o => {
+        if (o.pttt) return o;
+        const hoanTien = o.refundStatus || "";
+        return {
+            ...o,
+            pttt: /chuyển khoản/i.test(o.paymentMethod || "") ? "bank" : "cod",
+            suCo: hoanTien === "Đã hoàn tiền" ? "da_hoan_tien" : /^(Cần hoàn|Chưa thu)/.test(hoanTien) ? "chua_nhan" : ""
+        };
+    });
+}
+
+function layTrangThai(o) {
+    if (o.suCo === "da_hoan_tien") return "Đã hoàn tiền";
+    if (o.suCo === "chua_nhan") return o.paid ? "Chưa nhận được đơn — Chờ hoàn tiền" : "Chưa nhận được đơn";
+    if (!o.received) return "Đang vận chuyển";
+    return o.paid ? "Đã thanh toán & hoàn tất đơn hàng" : "Khách đã nhận hàng — Chờ thanh toán";
+}
+
+function layTinhTrangHoanTien(o) {
+    if (o.suCo === "da_hoan_tien") return "Đã hoàn tiền";
+    if (o.suCo === "chua_nhan") return o.paid ? "Chờ quán hoàn tiền" : "Chưa thu tiền nên không cần hoàn";
+    return "Không có";
+}
+
+// Đơn chưa trả tiền và đang hiện mã QR
+function choChuyenKhoan(o) {
+    return !o.paid && !o.suCo && (o.received || o.pttt === "bank");
+}
+
+// Mỗi trạng thái chỉ được làm những việc hợp lý
+function duocPhep(o, action) {
+    switch (action) {
+        case "received": return !o.received && o.suCo !== "da_hoan_tien";
+        case "not_received": return !o.received && !o.suCo;
+        case "refund_completed": return o.suCo === "chua_nhan" && o.paid;
+        case "pay_qr": return !MAY_CHU && choChuyenKhoan(o);
+        case "pay_cod": return !o.paid && !o.suCo && o.received;
+        default: return false;
+    }
+}
+
+function xuLyDonHang(orderId, action) {
+    const orders = docDonHang();
+    const order = orders.find(o => o.id === orderId);
+    if (!order || !duocPhep(order, action)) return;
+
+    if (action === "received") {
+        order.received = true;
+        order.suCo = "";
+        order.note = "";
+    } else if (action === "not_received") {
+        const lyDo = prompt("Nhập lý do chưa nhận được đơn hàng:", "Khách chưa nhận được đơn hàng");
+        if (lyDo === null) return;              // khách bấm Cancel: giữ nguyên đơn
+        order.suCo = "chua_nhan";
+        order.note = lyDo.trim() || "Khách chưa nhận được đơn hàng";
+    } else if (action === "refund_completed") {
+        order.suCo = "da_hoan_tien";
+    } else if (action === "pay_qr") {
+        order.pttt = "bank";
+        order.paid = true;
+    } else if (action === "pay_cod") {
+        order.pttt = "cod";
+        order.paid = true;
+    }
+
+    luuDonHangCuaUser(orders);
+    veDanhSachDonHang();
+}
+
+function veNut(o, action, chu, mau) {
+    if (!duocPhep(o, action)) return "";
+    const style = mau ? ` style="background:${mau};"` : "";
+    return `<button type="button" class="order-button1"${style} onclick="xuLyDonHang('${escapeHtml(o.id)}', '${action}')">${chu}</button>`;
+}
+
+function veKhungThanhToan(o) {
+    if (!choChuyenKhoan(o)) return "";
+    const loiNhac = o.received ? "Khách đã nhận hàng — Vui lòng thanh toán đơn hàng:" : "Đơn chưa chuyển khoản — Quét mã QR để thanh toán:";
+    return `
+        <div style="margin-top:10px; padding:12px; border:1px dashed #d97706; border-radius:8px; background:#fffbeb;">
+            <div><strong>${loiNhac}</strong></div>
+            <div style="margin-top:10px; font-size:14px;">
+                <div>Ngân hàng: <strong>${BANK_NAME}</strong> | STK: <strong>${ACCOUNT_NO}</strong> | Chủ TK: <strong>${ACCOUNT_NAME}</strong></div>
+                <div>Nội dung CK: <strong>${escapeHtml(noiDungChuyenKhoan(o.id))}</strong></div>
+                <img src="${escapeHtml(taoLinkQR(o.total, o.id))}" alt="Mã QR chuyển khoản ${BANK_NAME}" style="max-width:210px; margin-top:8px; border-radius:6px;">
+                ${MAY_CHU ? `<div id="cho-${escapeHtml(o.id)}" style="margin-top:8px; font-weight:bold; color:#b45309;">⏳ Đang chờ tiền về, trang sẽ tự xác nhận...</div>` : ""}
+                ${MAY_CHU && CHE_DO_THU ? `
+                    <div style="margin-top:8px; padding:8px 10px; border-radius:6px; background:#fee2e2; color:#991b1b;">
+                        <strong>Chế độ thử, đừng chuyển tiền thật.</strong> Vào SePay → Test mode → Mô phỏng giao dịch, nhập số tiền
+                        <strong>${Number(o.total)}</strong> và nội dung <strong>${escapeHtml(noiDungChuyenKhoan(o.id))}</strong>.
+                    </div>` : ""}
+            </div>
+            <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                ${veNut(o, "pay_qr", "Tôi đã chuyển khoản")}
+                ${veNut(o, "pay_cod", "Đã trả tiền mặt (COD)", "#0f766e")}
+            </div>
+        </div>
+    `;
+}
+
+function veDanhSachDonHang() {
+    const container = document.getElementById("order-list");
+    const orders = docDonHang();
+    if (!orders.length) {
+        container.innerHTML = '<p style="color:#666;">Chưa có đơn hàng nào trong tài khoản này.</p>';
+        return;
+    }
+
+    container.innerHTML = orders.map(o => {
+        const danhSachMon = (o.items || []).map(chuanHoaMon)
+            .map(sp => `${escapeHtml(sp.name)} x${sp.soluong}`).join(", ") || "Đơn hàng BigBite";
+        const thanhToan = o.paid
+            ? `<span style="color:#15803d; font-weight:bold;">Đã thanh toán</span>`
+            : `<span style="color:#b45309; font-weight:bold;">Chưa thanh toán</span>`;
+
+        return `
+            <div style="border:1px solid #e5e7eb; border-radius:10px; padding:14px; margin-bottom:12px; text-align:left; background:#fff;">
+                <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                    <strong>Mã đơn: #${escapeHtml(o.id)}</strong>
+                    <span><strong>Trạng thái:</strong> ${layTrangThai(o)}</span>
+                </div>
+                <div style="margin-top:6px; font-size:14px; line-height:1.6;">
+                    <div><strong>Ngày đặt:</strong> ${escapeHtml(o.createdAt)}</div>
+                    <div><strong>Món:</strong> ${danhSachMon}</div>
+                    <div><strong>Tổng tiền:</strong> ${dinhDangTien(o.total)} VNĐ${o.suCo === "da_hoan_tien" ? "" : ` | ${thanhToan}`}</div>
+                    <div><strong>Thanh toán bằng:</strong> ${TEN_PTTT[o.pttt]}</div>
+                    <div><strong>Người nhận:</strong> ${escapeHtml(o.customer?.name)} - ${escapeHtml(o.customer?.phone)} (${escapeHtml(o.customer?.address)})</div>
+                    <div><strong>Hoàn tiền:</strong> ${layTinhTrangHoanTien(o)}${o.note ? ` — <em>${escapeHtml(o.note)}</em>` : ""}</div>
+                </div>
+                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                    ${veNut(o, "received", "Đã đến nơi &amp; khách đã nhận")}
+                    ${veNut(o, "not_received", "Chưa nhận được / Hoàn tiền", "#b91c1c")}
+                    ${veNut(o, "refund_completed", "Xác nhận đã hoàn tiền", "#4b5563")}
+                </div>
+                ${veKhungThanhToan(o)}
+            </div>
+        `;
+    }).join("");
+}
+
+/* ---------- Hỏi máy chủ xem tiền đã về chưa ---------- */
+
+let dangHoi = false;
+
+async function kiemTraTienVe() {
+    if (!MAY_CHU || dangHoi || document.hidden || !daDangNhap()) return;
+    dangHoi = true;
+    try {
+        const canHoi = docDonHang().filter(o => choChuyenKhoan(o) && o.total > 0).slice(0, 5);
+        for (const o of canHoi) {
+            const oThongBao = document.getElementById(`cho-${o.id}`);
+            try {
+                const kq = await fetch(`${MAY_CHU}/kiem-tra?don=${encodeURIComponent(o.id)}`);
+                if (!kq.ok) throw new Error("Máy chủ báo lỗi " + kq.status);
+                const daNhan = Number((await kq.json()).da_nhan) || 0;
+                if (daNhan >= o.total) xacNhanDaTra(o.id);
+                else if (oThongBao) {
+                    oThongBao.textContent = daNhan > 0
+                        ? `Đã nhận ${dinhDangTien(daNhan)} đ, còn thiếu ${dinhDangTien(o.total - daNhan)} đ.`
+                        : "⏳ Đang chờ tiền về, trang sẽ tự xác nhận...";
+                }
+            } catch {
+                if (oThongBao) oThongBao.textContent = "Chưa kết nối được máy chủ xác nhận, đang thử lại...";
+            }
         }
+    } finally {
+        dangHoi = false;
+    }
+}
 
-        qtyInput.addEventListener("input", updateTotal);
-        updateTotal();
+function xacNhanDaTra(orderId) {
+    const orders = docDonHang();
+    const order = orders.find(o => o.id === orderId);
+    if (!order || order.paid) return;
+    order.pttt = "bank";
+    order.paid = true;
+    luuDonHangCuaUser(orders);
+    veDanhSachDonHang();
+    alert(`Đã nhận được tiền của đơn ${orderId}. Cảm ơn bạn!`);
+}
 
-        document.getElementById("order-form").addEventListener("submit", function(e) {
-            e.preventDefault();
-            window.location.href = "camonmuahang.html";
-        });
-    </script>
+/* ---------- Chạy khi mở trang ---------- */
+
+function dienThongTinTuTaiKhoan(user) {
+    document.getElementById("customer-name").value = user.name || "";
+    document.getElementById("customer-address").value = user.address || "";
+    document.getElementById("customer-phone").value = user.phone || "";
+}
+
+function khoiDong() {
+    const user = layUserHienTai();
+    document.getElementById("login-required").hidden = !!user;
+    document.getElementById("order-box").hidden = !user;
+    document.getElementById("order-tracking-section").hidden = !user;
+    renderGioHang();
+    if (user) {
+        dienThongTinTuTaiKhoan(user);
+        veDanhSachDonHang();
+    }
+}
+
+khoiDong();
+kiemTraTienVe();
+setInterval(kiemTraTienVe, 3000);
+
+// Khi bấm nút Back quay lại trang này, vẽ lại cho đúng giỏ hàng và đơn hàng mới nhất
+window.addEventListener("pageshow", (e) => {
+    if (e.persisted) khoiDong();
+    else doiPhuongThuc();
+});
+</script>
 </body>
 </html>

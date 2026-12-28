@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Nhắn tin">
+  <circle cx="24" cy="24" r="24" fill="#fff4d6"/>
+  <path d="M14 13.500h20a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H23.500L16 38v-5.500h-2a4 4 0 0 1-4-4v-11a4 4 0 0 1 4-4z" fill="#996633"/>
+  <g fill="#fff4d6">
+    <circle cx="17.500" cy="23" r="2.100"/>
+    <circle cx="24" cy="23" r="2.100"/>
+    <circle cx="30.500" cy="23" r="2.100"/>
+  </g>
+</svg>

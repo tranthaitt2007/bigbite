@@ -17,15 +17,56 @@
             <a href="hotro.html">Hỗ trợ</a>
         </nav>
     </header>
+    <div id="global-auth-bar"></div>
     <div class="center-box">
         <h1>Đóng góp ý kiến</h1>
-        <form action="camon.html">
+        <form id="feedback-form">
             <div class="form-group">
-                <label>Ý kiến của bạn (*):</label>
-                <textarea name="txtComment" rows="8" placeholder="Nhập góp ý về món ăn hoặc dịch vụ..." required></textarea>
+                <label for="feedback-text">Ý kiến của bạn (*):</label>
+                <textarea id="feedback-text" rows="8" placeholder="Nhập góp ý về món ăn hoặc dịch vụ..." required></textarea>
             </div>
             <button type="submit" class="order-button1">Gửi góp ý</button>
         </form>
     </div>
+
+    <!-- Hiện khi đã có góp ý được gửi -->
+    <div id="feedback-history" class="center-box" hidden>
+        <h2>Góp ý đã gửi</h2>
+        <div id="feedback-list"></div>
+    </div>
+
+<script src="./auth.js"></script>
+<script>
+const FEEDBACK_KEY = "bigbite_feedback";
+
+document.getElementById("feedback-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const noiDung = document.getElementById("feedback-text").value.trim();
+    if (!noiDung) {
+        alert("Vui lòng nhập nội dung góp ý.");
+        return;
+    }
+    const user = layUserHienTai();
+    const ds = docLuuTru(FEEDBACK_KEY, []);
+    ds.unshift({
+        nguoiGui: user ? (user.name || user.username) : "Khách",
+        noiDung,
+        thoiGian: new Date().toLocaleString("vi-VN")
+    });
+    localStorage.setItem(FEEDBACK_KEY, JSON.stringify(ds));
+    window.location.href = "camon.html";
+});
+
+const dsGopY = docLuuTru(FEEDBACK_KEY, []);
+if (dsGopY.length) {
+    document.getElementById("feedback-history").hidden = false;
+    document.getElementById("feedback-list").innerHTML = dsGopY.map(g => `
+        <div class="feedback-item">
+            <strong>${escapeHtml(g.nguoiGui)}</strong> <small>${escapeHtml(g.thoiGian)}</small>
+            <p>${escapeHtml(g.noiDung)}</p>
+        </div>
+    `).join("");
+}
+</script>
 </body>
 </html>

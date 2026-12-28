@@ -19,6 +19,8 @@
             <a href="hotro.html">Hỗ trợ</a>
         </nav>
     </header>
+    <div id="global-auth-bar"></div>
+
 
     <section class="content">
         <div class="banner">
@@ -27,7 +29,7 @@
 
         <div class="logo_gioithieu">
             <h2>Giới Thiệu</h2><br>
-            <video autoplay muted loop width="60%" style="border-radius: 10px;">
+            <video class="intro-video" autoplay muted loop playsinline poster="vd1-poster.jpg">
                 <source src="vd1.mp4" type="video/mp4">
             </video>
         </div>
@@ -42,176 +44,162 @@
             </div>
         </div>
         <section id="auth-section" class="center-box">
-            <h2>Tài Khoản Thành Viên BigBite</h2>
+    <h2>Tài Khoản Thành Viên BigBite</h2>
 
-            <div id="auth-logged-out">
-                <div style="margin-bottom: 14px;">
-                    <button type="button" class="order-button1" id="btn-show-login">Đăng nhập</button>
-                    <button type="button" class="order-button1" id="btn-show-register" style="background: #666;">Tạo tài khoản</button>
-                </div>
+    <div id="auth-logged-out">
+        <div style="margin-bottom: 14px;">
+            <button type="button" class="order-button1" id="btn-show-login">Đăng nhập</button>
+            <button type="button" class="order-button1" id="btn-show-register" style="background: #666;">Đăng ký</button>
+        </div>
 
-                <form id="login-form">
-                    <h3>Đăng nhập</h3>
-                    <div class="form-group">
-                        <label>Tên đăng nhập (*):</label>
-                        <input type="text" id="login-user" placeholder="Nhập tên đăng nhập..." required>
-                    </div>
-                    <div class="form-group">
-                        <label>Mật khẩu (*):</label>
-                        <input type="password" id="login-pass" placeholder="Nhập mật khẩu..." required>
-                    </div>
-                    <button type="submit" class="order-button1">Đăng nhập</button>
-                </form>
-
-                <form id="register-form" style="display: none;">
-                    <h3>Tạo tài khoản mới</h3>
-                    <div class="form-group">
-                        <label>Tên đăng nhập (*):</label>
-                        <input type="text" id="reg-user" placeholder="Ít nhất 3 ký tự..." required>
-                    </div>
-                    <div class="form-group">
-                        <label>Mật khẩu (*):</label>
-                        <input type="password" id="reg-pass" placeholder="Ít nhất 4 ký tự..." required>
-                    </div>
-                    <div class="form-group">
-                        <label>Nhập lại mật khẩu (*):</label>
-                        <input type="password" id="reg-repass" placeholder="Nhập lại mật khẩu..." required>
-                    </div>
-                    <button type="submit" class="order-button1">Đăng ký ngay</button>
-                </form>
+        <form id="login-form">
+            <h3>Đăng nhập</h3>
+            <div class="form-group">
+                <label for="login-user">Tên đăng nhập (*):</label>
+                <input type="text" id="login-user" placeholder="Nhập tên đăng nhập..." required>
             </div>
-
-            <div id="auth-logged-in" style="display: none;">
-                <p style="font-size: 18px;">Xin chào, <strong id="current-user-name"></strong>! Bạn đã đăng nhập vào BigBite.</p>
-                <a href="sanpham.html"><button type="button" class="order-button1">Đặt món ngay</button></a>
-                <button type="button" class="order-button1" id="btn-logout" style="background: #666;">Đăng xuất</button>
+            <div class="form-group">
+                <label for="login-pass">Mật khẩu (*):</label>
+                <input type="password" id="login-pass" placeholder="Nhập mật khẩu..." required>
             </div>
+            <button type="submit" class="order-button">Đăng nhập</button>
+        </form>
 
-            <p id="auth-msg" style="margin-top: 12px; font-weight: bold;"></p>
-        </section>
+        <form id="register-form" style="display: none;">
+            <h3>Đăng ký tài khoản mới</h3>
+            <div class="form-group">
+                <label for="reg-name">Họ và tên (*):</label>
+                <input type="text" id="reg-name" placeholder="Nhập họ và tên..." required>
+            </div>
+            <div class="form-group">
+                <label for="reg-phone">Số điện thoại (*):</label>
+                <input type="tel" id="reg-phone" pattern="[0-9]{9,11}" placeholder="Nhập SĐT (9-11 chữ số)..." required>
+            </div>
+            <div class="form-group">
+                <label for="reg-address">Địa chỉ giao hàng (*):</label>
+                <input type="text" id="reg-address" placeholder="Nhập địa chỉ nhận bánh..." required>
+            </div>
+            <div class="form-group">
+                <label for="reg-username">Tên đăng nhập (*):</label>
+                <input type="text" id="reg-username" placeholder="Chọn tên đăng nhập..." required>
+            </div>
+            <div class="form-group">
+                <label for="reg-password">Mật khẩu (*):</label>
+                <input type="password" id="reg-password" placeholder="Tạo mật khẩu..." required>
+            </div>
+            <button type="submit" class="order-button">Đăng ký</button>
+        </form>
+    </div>
+
+    <div id="auth-logged-in" style="display: none;">
+        <p>Xin chào, <strong id="auth-user-name"></strong></p>
+        <p>SĐT: <span id="auth-user-phone"></span> | Địa chỉ: <span id="auth-user-address"></span></p>
+        <div style="margin-top: 12px;">
+            <a href="muahang.html"><button type="button" class="order-button1">Đi tới giỏ hàng / Đặt hàng</button></a>
+            <button type="button" class="order-button1" style="background: #666;" onclick="dangXuat()">Đăng xuất</button>
+        </div>
+    </div>
+</section>
     </section>
-
     <footer>
         <p>Liên Hệ: 0968035838 | Email: tranminhthaitt29072007@gmail.com</p>
-        <p>Địa chỉ:Thái Thuỵ, Thái Bình</p>
+        <p>Địa chỉ: Thái Thuỵ, Thái Bình</p>
+        <!-- Có file facebook.png / zalo.png thì hiện logo đó, chưa có thì hiện biểu tượng thay thế -->
         <div class="social-links">
-            <a href="https://web.facebook.com/profile.php?id=100055714364197&rdid=S5dDckWpP8SkHTmW&share_url=https%3A%2F%2Fweb.facebook.com%2Fshare%2F1KLpPaK5c7%2F%3F_rdc%3D1%26_rdr#" target="_blank"><img src="14.jpg" alt="Facebook"></a>
-            <a href="https://zalo.me/0993171263" target="_blank"><img src="15.png" alt="Zalo"></a>
+            <a href="https://web.facebook.com/profile.php?id=100055714364197&rdid=S5dDckWpP8SkHTmW&share_url=https%3A%2F%2Fweb.facebook.com%2Fshare%2F1KLpPaK5c7%2F%3F_rdc%3D1%26_rdr#" target="_blank"><img src="facebook.png" alt="" onerror="this.onerror=null; this.src='icon-trang.svg'"> Facebook</a>
+            <a href="https://zalo.me/0993171263" target="_blank"><img src="zalo.png" alt="" onerror="this.onerror=null; this.src='icon-chat.svg'"> Zalo</a>
         </div>
     </footer>
-    <script>
-        const USERS_KEY = "BIGBITE_USERS_V1";
-        const SESSION_KEY = "BIGBITE_CURRENT_USER_V1";
+<script src="./auth.js"></script>
+<script>
+(function () {
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const btnShowLogin = document.getElementById("btn-show-login");
+    const btnShowRegister = document.getElementById("btn-show-register");
 
-        const loginForm = document.getElementById("login-form");
-        const registerForm = document.getElementById("register-form");
-        const btnShowLogin = document.getElementById("btn-show-login");
-        const btnShowRegister = document.getElementById("btn-show-register");
-        const btnLogout = document.getElementById("btn-logout");
-        const loggedOutBox = document.getElementById("auth-logged-out");
-        const loggedInBox = document.getElementById("auth-logged-in");
-        const currentUserSpan = document.getElementById("current-user-name");
-        const authMsg = document.getElementById("auth-msg");
-
-        function getUsers() {
-            try {
-                return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
-            } catch {
-                return [];
-            }
+    function chuyenTrangSauDangNhap() {
+        const trangQuayLai = layTrangQuayLai();
+        if (trangQuayLai) {
+            window.location.href = trangQuayLai;
+        } else {
+            window.location.reload();
         }
+    }
 
-        function setUsers(users) {
-            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    function capNhatGiaoDienAuth() {
+        if (typeof layUserHienTai !== "function") return;
+        const user = layUserHienTai();
+        const boxOut = document.getElementById("auth-logged-out");
+        const boxIn = document.getElementById("auth-logged-in");
+        if (!boxOut || !boxIn) return;
+
+        if (user) {
+            boxOut.style.display = "none";
+            boxIn.style.display = "block";
+            const nameEl = document.getElementById("auth-user-name") || document.getElementById("current-user-name");
+            const phoneEl = document.getElementById("auth-user-phone");
+            const addrEl = document.getElementById("auth-user-address");
+            if (nameEl) nameEl.textContent = user.name || user.username || "";
+            if (phoneEl) phoneEl.textContent = user.phone || "Chưa cập nhật";
+            if (addrEl) addrEl.textContent = user.address || "Chưa cập nhật";
+        } else {
+            boxOut.style.display = "block";
+            boxIn.style.display = "none";
         }
+    }
 
-        function showMessage(text, isError = false) {
-            authMsg.textContent = text;
-            authMsg.style.color = isError ? "#dc2626" : "#16a34a";
+    btnShowLogin?.addEventListener("click", () => {
+        if (loginForm) loginForm.style.display = "block";
+        if (registerForm) registerForm.style.display = "none";
+    });
+
+    btnShowRegister?.addEventListener("click", () => {
+        if (registerForm) registerForm.style.display = "block";
+        if (loginForm) loginForm.style.display = "none";
+    });
+
+    loginForm?.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (typeof dangNhapTaiKhoan !== "function") {
+            alert("Lỗi: chưa tải được file auth.js.");
+            return;
         }
-
-        function updateAuthUI() {
-            const currentUser = localStorage.getItem(SESSION_KEY);
-            if (currentUser) {
-                loggedOutBox.style.display = "none";
-                loggedInBox.style.display = "block";
-                currentUserSpan.textContent = currentUser;
-            } else {
-                loggedOutBox.style.display = "block";
-                loggedInBox.style.display = "none";
-            }
+        const u = document.getElementById("login-user")?.value || "";
+        const p = document.getElementById("login-pass")?.value || "";
+        const res = dangNhapTaiKhoan(u, p);
+        if (!res.ok) {
+            alert(res.message);
+            return;
         }
+        alert("Đăng nhập thành công!");
+        chuyenTrangSauDangNhap();
+    });
 
-        btnShowLogin.addEventListener("click", () => {
-            loginForm.style.display = "block";
-            registerForm.style.display = "none";
-            authMsg.textContent = "";
+    registerForm?.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (typeof dangKyTaiKhoan !== "function") {
+            alert("Lỗi: chưa tải được file auth.js.");
+            return;
+        }
+        const res = dangKyTaiKhoan({
+            name: document.getElementById("reg-name")?.value || "",
+            phone: document.getElementById("reg-phone")?.value || "",
+            address: document.getElementById("reg-address")?.value || "",
+            username: document.getElementById("reg-username")?.value || "",
+            password: document.getElementById("reg-password")?.value || ""
         });
+        if (!res.ok) {
+            alert(res.message);
+            return;
+        }
+        alert("Đăng ký thành công! Thông tin giao hàng đã được lưu.");
+        chuyenTrangSauDangNhap();
+    });
 
-        btnShowRegister.addEventListener("click", () => {
-            registerForm.style.display = "block";
-            loginForm.style.display = "none";
-            authMsg.textContent = "";
-        });
-
-        registerForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const username = document.getElementById("reg-user").value.trim();
-            const password = document.getElementById("reg-pass").value;
-            const repassword = document.getElementById("reg-repass").value;
-
-            if (username.length < 3) {
-                return showMessage("Tên đăng nhập phải có ít nhất 3 ký tự.", true);
-            }
-            if (password.length < 4) {
-                return showMessage("Mật khẩu phải có ít nhất 4 ký tự.", true);
-            }
-            if (password !== repassword) {
-                return showMessage("Mật khẩu nhập lại không khớp.", true);
-            }
-
-            const users = getUsers();
-            const existed = users.some((u) => u.username.toLowerCase() === username.toLowerCase());
-            if (existed) {
-                return showMessage("Tên đăng nhập này đã tồn tại.", true);
-            }
-
-            users.push({ username, password });
-            setUsers(users);
-            registerForm.reset();
-            showMessage("Tạo tài khoản thành công! Bạn có thể đăng nhập ngay.");
-            loginForm.style.display = "block";
-            registerForm.style.display = "none";
-            document.getElementById("login-user").value = username;
-        });
-
-        loginForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const username = document.getElementById("login-user").value.trim();
-            const password = document.getElementById("login-pass").value;
-
-            const users = getUsers();
-            const matched = users.find(
-                (u) => u.username.toLowerCase() === username.toLowerCase() && u.password === password
-            );
-
-            if (!matched) {
-                return showMessage("Sai tên đăng nhập hoặc mật khẩu.", true);
-            }
-
-            localStorage.setItem(SESSION_KEY, matched.username);
-            loginForm.reset();
-            showMessage("Đăng nhập thành công!");
-            updateAuthUI();
-        });
-
-        btnLogout.addEventListener("click", () => {
-            localStorage.removeItem(SESSION_KEY);
-            updateAuthUI();
-            showMessage("Bạn đã đăng xuất.");
-        });
-
-        updateAuthUI();
-    </script>
+    document.addEventListener("DOMContentLoaded", capNhatGiaoDienAuth);
+    capNhatGiaoDienAuth();
+})();
+</script>
 </body>
 </html>

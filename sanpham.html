@@ -6,6 +6,16 @@
     <link rel="icon" type="image/png" href="bieutuong.png">
     <title>BigBite - Sản phẩm</title>
     <link rel="stylesheet" type="text/css" href="tong.css">
+    <style>
+        /* Nút chọn size M / L trên thẻ món */
+        .size-picker { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; color: #666; }
+        .size-picker label { position: relative; cursor: pointer; }
+        .size-picker input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+        .size-picker b { display: block; min-width: 48px; padding: 8px 12px; border: 2px solid #996633; border-radius: 6px; color: #996633; background: #fff; }
+        .size-picker label:hover b { background: #f5efd7; }
+        .size-picker input:checked + b { background: #996633; color: #fff; }
+        .size-picker input:focus-visible + b { outline: 3px solid #d35400; outline-offset: 2px; }
+    </style>
 </head>
 <body>
     <header>
@@ -19,6 +29,7 @@
             <a href="hotro.html">Hỗ trợ</a>
         </nav>
     </header>
+    <div id="global-auth-bar"></div>
 
     <div class="banner">
         <img src="banner.png" alt="Banner BigBite">
@@ -38,32 +49,77 @@
         <p>Liên Hệ: 0968035838 | Email: tranminhthaitt29072007@gmail.com</p>
         <p>Địa chỉ: Thái Thuỵ, Thái Bình</p>
         <div class="social-links">
-            <a href="https://www.facebook.com/profile.php?id=100055714364197&rdid=S5dDckWpP8SkHTmW&share_url=https%3A%2F%2Fweb.facebook.com%2Fshare%2F1KLpPaK5c7%2F%3F_rdc%3D1%26_rdr&_rdc=1&_rdr#" ><img src="14.jpg" alt="Facebook"></a>
-            <a href="https://zalo.me/0993171263" target="_blank"><img src="15.png" alt="Zalo"></a>
+            <a href="https://www.facebook.com/profile.php?id=100055714364197" target="_blank"><img src="facebook.png" alt="" onerror="this.onerror=null; this.src='icon-trang.svg'"> Facebook</a>
+            <a href="https://zalo.me/0993171263" target="_blank"><img src="zalo.png" alt="" onerror="this.onerror=null; this.src='icon-chat.svg'"> Zalo</a>
         </div>
     </footer>
 
+    <a href="muahang.html" class="cart-badge-btn">🛒 Giỏ hàng (<span id="cart-count">0</span>)</a>
+
+    <script src="./auth.js"></script>
+    <script src="./giohang.js"></script>
     <script>
-        // Mảng dữ liệu sản phẩm giúp quản lý gọn và dễ mở rộng
+        // Giá trong danh sách bên dưới là giá size M.
+        // Size L = giá size M + số tiền cộng thêm ở đây (muốn đổi giá size L thì sửa 2 số này).
+        const CONG_THEM_SIZE_L = {
+            food: 10000,    // bánh mì
+            drink: 5000     // đồ uống
+        };
+
         const products = [
-            { id: 1, category: "food", name: "Bánh Mì Chả Cá", desc: "Chả cá dai ngon, rau thơm tươi mát", price: 20000, img: "1.jpg" },
-            { id: 2, category: "food", name: "Bánh Mì Bò Nướng Phô Mai Cay", desc: "Bò nướng đậm vị hòa quyện phô mai béo ngậy", price: 30000, img: "2.jpg" },
-            { id: 3, category: "food", name: "Bánh Mì Xá Xíu 1", desc: "Thịt xá xíu mềm thơm, nước sốt gia truyền", price: 25000, img: "3.jpg" },
-            { id: 4, category: "food", name: "Bánh Mì Gà Quay 1", desc: "Gà quay da giòn, thịt mềm ngọt tự nhiên", price: 25000, img: "4.jpg" },
-            { id: 5, category: "food", name: "Bánh Mì Gà Quay 2", desc: "Gà quay sốt tiêu đen đậm đà hương vị", price: 25000, img: "5.jpg" },
-            { id: 6, category: "food", name: "Bánh Mì Xá Xíu 2", desc: "Xá xíu đặc biệt kèm trứng ốp la và pa tê", price: 25000, img: "6.jpg" },
-            { id: 7, category: "drink", name: "Trà Chanh BigCup", desc: "Trà xanh thanh mát kết hợp chanh tươi", price: 15000, img: "7.jpg" },
-            { id: 8, category: "drink", name: "Trà Đào BigCup", desc: "Trà đào cam sả thơm lừng, miếng đào giòn", price: 15000, img: "8.jpg" },
-            { id: 9, category: "drink", name: "Trà Sữa Trân Châu BigCup", desc: "Trà sữa béo ngậy cùng trân châu đường đen", price: 25000, img: "9.jpg" },
-            { id: 10, category: "drink", name: "Cacao Đá", desc: "Cacao nguyên chất đậm vị, mát lạnh sảng khoái", price: 20000, img: "10.jpg" },
-            { id: 11, category: "drink", name: "Trà Xoài Lìa", desc: "Vị xoài chín ngọt dịu hòa quyện trà ô long", price: 25000, img: "11.jpg" },
-            { id: 12, category: "drink", name: "Trà Chanh Dây", desc: "Chanh dây chua ngọt tự nhiên giải nhiệt", price: 20000, img: "12.jpg" }
+            { id: 1, category: "food", name: "Bánh Mì Chả Cá", desc: "Chả cá dai ngon, rau thơm tươi mát", price: 20000, img: "banhmichaca.jpg" },
+            { id: 2, category: "food", name: "Bánh Mì Bò Nướng Phô Mai Cay", desc: "Bò nướng đậm vị hòa quyện phô mai béo ngậy", price: 30000, img: "banhmibonuong.jpg" },
+            { id: 3, category: "food", name: "Bánh Mì Xá Xíu", desc: "Thịt xá xíu mềm thơm, nước sốt gia truyền", price: 25000, img: "banhmixaxiu.jpg" },
+            { id: 4, category: "food", name: "Bánh Mì Gà Quay Truyền Thống", desc: "Gà quay da giòn, thịt mềm ngọt tự nhiên", price: 25000, img: "banhmigaquaytruyenthong.jpg" },
+            { id: 5, category: "food", name: "Bánh Mì Gà Quay Nướng", desc: "Gà quay sốt tiêu đen đậm đà hương vị", price: 25000, img: "banhmigaquaynuong.jpg" },
+            { id: 6, category: "food", name: "Bánh Mì Trứng Ốp La", desc: "Trứng ốp la lòng đào béo ngậy, rau tươi giòn mát kẹp ổ bánh mì nóng giòn", price: 25000, img: "banhmiopla.jpg" },
+            { id: 7, category: "food", name: "Bánh Mì Bì", desc: "Bì heo trộn thính bùi béo, rau tươi giòn mát chan nước mắm chua ngọt", price: 25000, img: "banhmibi.jpg" },
+            { id: 8, category: "food", name: "Bánh Mì Kẹp Xúc Xích", desc: "Xúc xích đậm vị hòa quyện sốt mayonnaise và tương ớt trên nền bánh mì nóng", price: 25000, img: "banhmikepxucxich.jpg" },
+            { id: 9, category: "food", name: "Bánh Mì Nướng Muối Ớt", desc: "Bánh mì cán dẹp nướng giòn muối ớt cay nhẹ, phủ chà bông và sốt béo", price: 25000, img: "banhminuongmuoiot.jpg" },
+            { id: 10, category: "food", name: "Bánh Mì Nem Nướng", desc: "Nem nướng thơm xém cạnh, đồ chua giòn mát hòa quyện sốt đậm đà", price: 25000, img: "banhminemnuong.jpg" },
+            { id: 11, category: "drink", name: "Trà Chanh BigCup", desc: "Trà xanh thanh mát kết hợp chanh tươi", price: 15000, img: "trachanh.jpg" },
+            { id: 12, category: "drink", name: "Trà Đào BigCup", desc: "Trà đào cam sả thơm lừng, miếng đào giòn", price: 15000, img: "tradaocamsa.jpg" },
+            { id: 13, category: "drink", name: "Trà Sữa Trân Châu BigCup", desc: "Trà sữa béo ngậy cùng trân châu đường đen", price: 25000, img: "trasuatranchauduongden.jpg" },
+            { id: 14, category: "drink", name: "Cacao Đá", desc: "Cacao nguyên chất đậm vị, mát lạnh sảng khoái", price: 20000, img: "cacaoda.jpg" },
+            { id: 15, category: "drink", name: "Trà Xoài Lìa", desc: "Vị xoài chín ngọt dịu hòa quyện trà ô long", price: 25000, img: "traxoailia.jpg" },
+            { id: 16, category: "drink", name: "Trà Chanh Dây", desc: "Chanh dây chua ngọt tự nhiên giải nhiệt", price: 20000, img: "trachanhday.jpg" },
+            { id: 17, category: "drink", name: "Trà Sữa Kem Trứng Nướng", desc: "Trà sữa thơm nhẹ kết hợp lớp kem trứng khò đường béo ngậy", price: 25000, img: "trasuakemtrungnuong.jpg" },
+            { id: 18, category: "drink", name: "Matcha Latte Đá", desc: "Matcha chát nhẹ quyện sữa tươi mát lạnh, hậu vị thanh dịu", price: 25000, img: "matchalateda.jpg" },
+            { id: 19, category: "drink", name: "Cà phê Sữa Đá", desc: "Cà phê rang xay đậm đà hòa quyện sữa đặc béo thơm", price: 25000, img: "caphesuada.jpg" },
+            { id: 20, category: "drink", name: "Bạc Sỉu Đá", desc: "Lớp sữa mát lạnh quyện chút cà phê đậm đà, giải nhiệt nhẹ nhàng", price: 25000, img: "bacxiuda.jpg" }
         ];
 
-        function orderProduct(name, price) {
-            // Lưu món vừa chọn vào localStorage để trang muahang.html đọc được
-            localStorage.setItem("selectedProduct", JSON.stringify({ name, price }));
-            window.location.href = "muahang.html";
+        // Lấy món kèm size khách đang chọn và giá đúng theo size đó.
+        // Size nằm trong tên món, ví dụ "Cacao Đá (Size L)", nên giỏ hàng và đơn hàng tự tách riêng từng size.
+        function layMonDangChon(id) {
+            const sanPham = products.find(sp => sp.id === id);
+            const size = document.querySelector(`input[name="size-${id}"]:checked`).value;
+            const congThem = size === "L" ? CONG_THEM_SIZE_L[sanPham.category] : 0;
+            return { name: `${sanPham.name} (Size ${size})`, price: sanPham.price + congThem, img: sanPham.img };
+        }
+
+        // Khách đổi size thì đổi giá hiển thị trên thẻ món
+        function capNhatGia(id) {
+            document.getElementById(`price-${id}`).textContent = layMonDangChon(id).price.toLocaleString("vi-VN") + " VNĐ";
+        }
+
+        // "Đặt Mua": đưa món vào giỏ (nếu chưa có) rồi sang trang đặt hàng
+        function orderProduct(id) {
+            const mon = layMonDangChon(id);
+            if (!layGioHang().some(sp => sp.name === mon.name)) themMonVaoGio(mon);
+            if (yeuCauDangNhap("muahang.html")) window.location.href = "muahang.html";
+        }
+
+        // "+ Thêm vào giỏ": thêm 1 phần rồi ở lại trang này
+        function themVaoGio(id) {
+            const mon = layMonDangChon(id);
+            themMonVaoGio(mon);
+            capNhatSoLuongIcon();
+            alert(`Đã thêm "${mon.name}" vào giỏ hàng!`);
+        }
+
+        function capNhatSoLuongIcon() {
+            document.getElementById("cart-count").textContent = tinhTongSoLuong(layGioHang());
         }
 
         const foodContainer = document.getElementById("food-list");
@@ -72,16 +128,30 @@
         products.forEach(item => {
             const card = `
                 <div class="product">
-                    <img src="${item.img}" alt="${item.name}">
+                    <img src="${item.img}" alt="${item.name}" loading="lazy">
                     <h3>${item.name}</h3>
                     <p>${item.desc}</p>
-                    <p class="price">${item.price.toLocaleString("vi-VN")} VNĐ</p>
-                    <button class="order-button" onclick="orderProduct('${item.name}', ${item.price})">Đặt Mua</button>
+                    <div class="size-picker" role="radiogroup" aria-label="Chọn size ${item.name}">
+                        <span>Size:</span>
+                        <label><input type="radio" name="size-${item.id}" value="M" checked onchange="capNhatGia(${item.id})"><b>M</b></label>
+                        <label><input type="radio" name="size-${item.id}" value="L" onchange="capNhatGia(${item.id})"><b>L</b></label>
+                    </div>
+                    <p class="price" id="price-${item.id}"></p>
+                    <button type="button" class="order-button" onclick="orderProduct(${item.id})">Đặt Mua</button>
+                    <button type="button" class="order-button" onclick="themVaoGio(${item.id})">+ Thêm vào giỏ</button>
                 </div>
             `;
             if (item.category === "food") foodContainer.innerHTML += card;
             else drinkContainer.innerHTML += card;
         });
+
+        // Cập nhật giá và số trên nút giỏ hàng khi mở trang hoặc khi bấm nút Back quay lại
+        function capNhatTrang() {
+            capNhatSoLuongIcon();
+            products.forEach(sp => capNhatGia(sp.id));
+        }
+        capNhatTrang();
+        window.addEventListener("pageshow", capNhatTrang);
     </script>
 </body>
 </html>
